@@ -1,0 +1,187 @@
+server:
+  port: 8082
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: auth-service
+  
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@172.31.10.13:1521:PBDXSIG2}
+    username: ${DB_USERNAME:JUSEABOG}
+    password: ${DB_PASSWORD:z.vqpWb2v!3Pej}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+  
+  jpa:
+    hibernate:
+      ddl-auto: update
+      naming:
+        physical-strategy: org.hibernate.boot.model.naming.PhysicalNamingStrategyStandardImpl
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+        order_inserts: true
+        order_updates: true
+  
+  security:
+    user:
+      name: admin
+      password: admin
+
+# JWT Configuration
+jwt:
+  secret: ${JWT_SECRET:mySecretKey123456789012345678901234567890}
+  expiration: ${JWT_EXPIRATION:3600000} # 1 hour in milliseconds
+  refresh-expiration: ${JWT_REFRESH_EXPIRATION:86400000} # 24 hours in milliseconds
+
+# External Services
+external:
+  otp-service:
+    url: ${OTP_SERVICE_URL:http://localhost:8085}
+    timeout: 5000
+  email-service:
+    url: ${EMAIL_SERVICE_URL:http://localhost:8083/correos}
+    timeout: 10000
+
+# Security Configuration
+security:
+  max-login-attempts: ${MAX_LOGIN_ATTEMPTS:3}
+  password:
+    min-length: ${PASSWORD_MIN_LENGTH:8}
+    require-uppercase: true
+    require-lowercase: true
+    require-numbers: true
+    require-special-chars: true
+  account-lockout-duration: 30 # minutes
+
+# Logging
+logging:
+  level:
+    com.cobrojuridico.auth: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/auth-service.log
+
+# Management and Monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when-authorized
+  info:
+    env:
+      enabled: true
+
+# OpenAPI Documentation
+springdoc:
+  api-docs:
+    path: /api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method
+  info:
+    title: Auth Service API
+    description: Sistema de Autenticación y Autorización - Cobro Jurídico
+    version: 1.0.0
+    contact:
+      name: Equipo de Desarrollo
+      email: desarrollo@cobrojuridico.com
+  servers:
+    - url: https://kzjkkp17-8082.use.devtunnels.ms/api
+      description: DevTunnel Server
+    - url: http://localhost:8082/api
+      description: Local Server
+
+# OTP Configuration
+otp:
+  fixed-token: c08fb0cb-2fc1-4e3c-a6bc-11987979067e
+
+# Application specific properties
+app:
+  name: Auth Service
+  version: 1.0.0
+  description: Sistema de Autenticación y Autorización
+
+# Cookie Configuration
+cookie:
+  domain: ${COOKIE_DOMAIN:localhost}
+  secure: ${COOKIE_SECURE:false}
+  same-site: ${COOKIE_SAME_SITE:Strict}
+  
+---
+# Development Profile
+spring:
+  config:
+    activate:
+      on-profile: dev
+  
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+
+logging:
+  level:
+    root: INFO
+    com.cobrojuridico.auth: DEBUG
+
+---
+# Test Profile  
+spring:
+  config:
+    activate:
+      on-profile: test
+      
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+    
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+
+logging:
+  level:
+    root: WARN
+    com.cobrojuridico.auth: INFO
+
+---
+# Production Profile
+spring:
+  config:
+    activate:
+      on-profile: prod
+      
+  jpa:
+    show-sql: false
+    
+logging:
+  level:
+    root: WARN
+    com.cobrojuridico.auth: INFO
+  file:
+    name: /var/log/auth-service/application.log

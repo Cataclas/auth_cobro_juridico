@@ -1,0 +1,33 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+    
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    database-platform: org.hibernate.dialect.H2Dialect
+    show-sql: false
+    
+  security:
+    user:
+      name: test
+      password: test
+
+jwt:
+  secret: testSecretKey123456789012345678901234567890
+  expiration: 3600000
+  refresh-expiration: 86400000
+
+external:
+  otp-service:
+    url: http://localhost:8081
+  email-service:
+    url: http://localhost:8082
+
+logging:
+  level:
+    root: WARN
+    com.cobrojuridico.auth: INFO
