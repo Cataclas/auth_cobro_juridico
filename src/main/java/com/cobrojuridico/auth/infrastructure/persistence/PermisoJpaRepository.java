@@ -23,11 +23,13 @@ public interface PermisoJpaRepository extends JpaRepository<Permiso, String> {
     @Query("SELECT p FROM Permiso p WHERE p.activo = 'S'")
     List<Permiso> findAllActive();
     
-    @Query("SELECT DISTINCT p FROM Permiso p " +
-           "JOIN p.roles rp JOIN rp.rol r " +
-           "JOIN r.usuarios ru JOIN ru.usuario u " +
-           "WHERE u.idUsuario = :idUsuario AND p.activo = 'S' " +
-           "AND rp.activo = 'S' AND r.activo = 'S' AND ru.activo = 'S'")
+    @Query(value = "SELECT DISTINCT p.* FROM permisos p " +
+           "JOIN rol_permiso rp ON p.id_permiso = rp.id_permiso " +
+           "JOIN roles r ON rp.id_rol = r.id_rol " +
+           "JOIN roles_usuario ru ON r.id_rol = ru.id_rol " +
+           "WHERE ru.id_usuario = :idUsuario " +
+           "AND p.activo = 'S' AND rp.activo = 'S' " +
+           "AND r.activo = 'S' AND ru.activo = 'S'", nativeQuery = true)
     List<Permiso> findByUsuarioId(@Param("idUsuario") String idUsuario);
     
     @Query("SELECT p FROM Permiso p JOIN p.roles rp JOIN rp.rol r " +

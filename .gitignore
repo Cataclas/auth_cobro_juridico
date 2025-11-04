@@ -1,8 +1,85 @@
-target/
-*.log
-.DS_Store
-*.tmp
+# Compiled class files
 *.class
+
+# Log files
+logs/
+*.log
+*.log.*
+*.gz
+
+# Package Files
+*.jar
+*.war
+*.nar
+*.ear
+*.zip
+*.tar.gz
+*.rar
+
+# Maven
+target/
+pom.xml.tag
+pom.xml.releaseBackup
+pom.xml.versionsBackup
+pom.xml.next
+release.properties
+dependency-reduced-pom.xml
+buildNumber.properties
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+
+# Eclipse
+.metadata
+.settings/
+.loadpath
+.recommenders
+.project
+.classpath
+.checkstyle
+.factorypath
+bin/
+tmp/
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+
+# IntelliJ IDEA
 .idea/
+*.iws
 *.iml
+*.ipr
+out/
+
+# VS Code
 .vscode/
+
+# Spring Boot
+application-local.yml
+application-dev.yml
+application-prod.yml
+application-*.properties
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Security
+*.p12
+*.jks
+*.keystore
+
+# Node.js (si hay package.json)
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Checkstyle
+checkstyle-*.xml
+checkstyle-cachefile
+
+# Archivos temporales
+*.bat
+ELIMINAR_*

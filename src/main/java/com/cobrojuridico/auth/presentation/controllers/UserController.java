@@ -111,7 +111,7 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN') or #id == authentication.principal")
+    @PreAuthorize("hasRole('ADMIN')")
     @RequirePermission(resource = "user", action = "read")
     @Operation(summary = "Obtener usuario", description = "Obtiene la información de un usuario específico")
     @ApiResponses(value = {
@@ -122,6 +122,13 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserResponse>> getUser(
             @Parameter(description = "ID del usuario") @PathVariable String id) {
         try {
+            // DEBUG: Información de autorización
+            String currentUserId = securityUtils.getCurrentUserId();
+            System.out.println("🔍 DEBUG AUTH - Usuario actual: " + currentUserId);
+            System.out.println("🔍 DEBUG AUTH - Usuario solicitado: " + id);
+            System.out.println("🔍 DEBUG AUTH - ¿Es el mismo usuario?: " + id.equals(currentUserId));
+            System.out.println("🔍 DEBUG AUTH - Roles del usuario: " + securityUtils.getCurrentUserRoles());
+            System.out.println("🔍 DEBUG AUTH - Permisos del usuario: " + securityUtils.getCurrentUserPermissions());
             Usuario usuario = usuarioRepository.findById(id)
                     .orElseThrow(() -> new RuntimeException("Usuario no encontrado"));
             

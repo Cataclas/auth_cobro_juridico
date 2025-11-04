@@ -76,11 +76,23 @@ public class LoginUseCase {
                 .stream()
                 .map(rol -> rol.getNombreRol())
                 .collect(Collectors.toList());
+        
+        System.out.println("🔍 DEBUG LOGIN - Usuario ID: " + usuario.getIdUsuario());
+        System.out.println("🔍 DEBUG LOGIN - Roles encontrados: " + roles);
 
-        List<String> permissions = permisoRepository.findByUsuarioId(usuario.getIdUsuario())
-                .stream()
-                .map(permiso -> permiso.getPermisoCompleto())
+        // Obtener permisos a través de los roles del usuario
+        List<String> permissions = roles.stream()
+                .flatMap(roleName -> {
+                    return rolRepository.findByNombreRol(roleName)
+                            .map(rol -> permisoRepository.findByRolId(rol.getIdRol()))
+                            .orElse(List.of())
+                            .stream()
+                            .map(permiso -> permiso.getNombrePermiso());
+                })
+                .distinct()
                 .collect(Collectors.toList());
+        
+        System.out.println("🔍 DEBUG LOGIN - Permisos encontrados: " + permissions);
 
         // Generar tokens
         String accessToken = tokenService.generateAccessToken(

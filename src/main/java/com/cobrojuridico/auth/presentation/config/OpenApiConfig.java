@@ -8,6 +8,7 @@ import io.swagger.v3.oas.models.info.License;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -22,23 +23,30 @@ import java.util.List;
 @Configuration
 public class OpenApiConfig {
 
+    @Value("${server.port}")
+    private String serverPort;
+    
+    @Value("${server.servlet.context-path}")
+    private String contextPath;
+
     @Bean
     public OpenAPI customOpenAPI() {
+        String serverUrl = "http://localhost:" + serverPort + contextPath;
+        
         return new OpenAPI()
                 .servers(List.of(
-                        new Server().url("https://kzjkkp17-8082.use.devtunnels.ms/api").description("DevTunnel Server"),
-                        new Server().url("http://localhost:8082/api").description("Local Server")
+                        new Server().url(serverUrl).description("Local Server")
                 ))
                 .info(new Info()
                         .title("Auth Service API")
                         .description("Sistema de Autenticación y Autorización - Cobro Jurídico")
                         .version("1.0.0")
                         .contact(new Contact()
-                                .name("Equipo de Desarrollo")
-                                .email("desarrollo@cobrojuridico.com"))
+                                .name("DTD")
+                                .email("catalina.clavijo@bancoldex.com"))
                         .license(new License()
                                 .name("Propietario")
-                                .url("https://cobrojuridico.com")))
+                                .url("https://bancoldex.com")))
                 .components(new Components()
                         .addSecuritySchemes("bearerAuth",
                                 new SecurityScheme()

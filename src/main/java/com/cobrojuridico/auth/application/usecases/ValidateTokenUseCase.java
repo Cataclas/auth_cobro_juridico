@@ -44,7 +44,7 @@ public class ValidateTokenUseCase {
         }
 
         List<String> permissions = tokenService.getPermissionsFromToken(token);
-        String requiredPermission = resource.toUpperCase() + ":" + action.toUpperCase();
+        String requiredPermission = resource.toLowerCase() + ":" + action.toLowerCase();
         
         return permissions.contains(requiredPermission) || permissions.contains("*:*");
     }

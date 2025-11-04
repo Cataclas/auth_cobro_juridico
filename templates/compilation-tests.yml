@@ -1,0 +1,62 @@
+parameters:
+  - name: skipSonar
+    displayName: compile with or without sonar
+    type: boolean
+    default: false
+    values:
+    - true
+    - false
+
+steps:
+  - ${{ if eq( parameters['skipSonar'], false) }}:
+    - task: SonarQubePrepare@5
+      inputs:
+        SonarQube: '$(sonarConnection)'
+        scannerMode: 'Other'
+        extraProperties: |
+          sonar.exclusions=$(sonarExclusions)
+          sonar.projectKey=$(sonarProjectKey)
+          sonar.projectName=$(sonarProjectName)
+
+    - task: JavaToolInstaller@0
+      displayName: Install java for sonar
+      inputs:
+        versionSpec: '17'
+        jdkArchitectureOption: 'x64'
+        jdkSourceOption: 'PreInstalled'
+    
+    - task: Maven@4
+      displayName: Compile with tests
+      inputs:
+        mavenPomFile: '$(DOCKERFILELOCATION)/pom.xml'
+        options: '-DskipTests=false'
+        publishJUnitResults: true
+        testResultsFiles: '**/surefire-reports/TEST-*.xml'
+        codeCoverageToolOption: 'JaCoCo'
+        codeCoverageRestoreOriginalPomXml: true
+        javaHomeOption: 'JDKVersion'
+        jdkVersionOption: '1.17'
+        mavenVersionOption: 'Default'
+        mavenAuthenticateFeed: false
+        effectivePomSkip: false
+        sonarQubeRunAnalysis: true
+        sqMavenPluginVersionChoice: 'latest'
+    
+    - task: SonarQubePublish@5
+      displayName: Publish Quality Gates
+      inputs:
+        pollingTimeoutSec: '300'
+
+  - ${{ else }}:
+    - task: Maven@4
+      displayName: Maven Compile
+      inputs:
+        mavenPomFile: '$(DOCKERFILELOCATION)/pom.xml'
+        options: '-DskipTests=true'
+        publishJUnitResults: false
+        javaHomeOption: 'JDKVersion'
+        jdkVersionOption: '1.17'
+        mavenVersionOption: 'Default'
+        mavenAuthenticateFeed: false
+        effectivePomSkip: false
+        sonarQubeRunAnalysis: false

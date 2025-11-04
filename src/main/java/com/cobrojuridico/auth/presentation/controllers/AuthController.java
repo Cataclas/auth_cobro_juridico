@@ -17,6 +17,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.CrossOrigin;
 
 import java.util.Map;
 
@@ -28,6 +29,7 @@ import java.util.Map;
  */
 @RestController
 @RequestMapping("/auth")
+@CrossOrigin(origins = {"http://localhost:4200", "http://localhost:3000"}, allowCredentials = "true")
 @Tag(name = "Autenticación", description = "Endpoints para autenticación y autorización")
 public class AuthController {
 
@@ -74,13 +76,14 @@ public class AuthController {
         try {
             LoginResponse response = loginUseCase.execute(request);
             
-            // Configurar cookie según ambiente
+            // Configurar cookie SEGURA
             jakarta.servlet.http.Cookie cookie = new jakarta.servlet.http.Cookie("auth_token", response.getAccessToken());
-            cookie.setHttpOnly(true);
+            cookie.setHttpOnly(true);  // Frontend NO puede acceder
             cookie.setSecure(cookieSecure);
             cookie.setPath("/");
             cookie.setDomain(cookieDomain);
-            cookie.setMaxAge(3600);
+            cookie.setMaxAge(28800); // 8 horas
+            cookie.setAttribute("SameSite", "Strict"); // Protección CSRF
             httpResponse.addCookie(cookie);
             
             return ResponseEntity.ok(ApiResponse.success("Login exitoso", response));
@@ -117,9 +120,23 @@ public class AuthController {
             @Parameter(description = "Correo electrónico del usuario") 
             @RequestParam String email) {
         try {
-            forgotPasswordUseCase.execute(email);
+            System.out.println("AuthController - Email recibido: '" + email + "'");
+            
+            // Sanitizar email - remover prefijo mailto: si existe
+            String cleanEmail = email;
+            if (email.startsWith("mailto:")) {
+                cleanEmail = email.substring(7);
+                System.out.println("AuthController - Removido prefijo mailto:, nuevo email: '" + cleanEmail + "'");
+            }
+            // URL decode si es necesario
+            cleanEmail = java.net.URLDecoder.decode(cleanEmail, "UTF-8");
+            System.out.println("AuthController - Email final después de sanitización: '" + cleanEmail + "'");
+            
+            forgotPasswordUseCase.execute(cleanEmail);
             return ResponseEntity.ok(ApiResponse.success("Código de recuperación enviado", null));
         } catch (Exception e) {
+            System.out.println("AuthController - Error en forgot-password: " + e.getMessage());
+            e.printStackTrace();
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
     }
@@ -137,6 +154,21 @@ public class AuthController {
         } catch (Exception e) {
             return ResponseEntity.badRequest().body(ApiResponse.error(e.getMessage()));
         }
+    }
+
+    @PostMapping("/logout")
+    @Operation(summary = "Cerrar sesión", description = "Cierra la sesión del usuario y elimina la cookie")
+    public ResponseEntity<ApiResponse<Void>> logout(jakarta.servlet.http.HttpServletResponse httpResponse) {
+        // Eliminar cookie
+        jakarta.servlet.http.Cookie cookie = new jakarta.servlet.http.Cookie("auth_token", "");
+        cookie.setHttpOnly(true);
+        cookie.setSecure(cookieSecure);
+        cookie.setPath("/");
+        cookie.setDomain(cookieDomain);
+        cookie.setMaxAge(0); // Eliminar inmediatamente
+        httpResponse.addCookie(cookie);
+        
+        return ResponseEntity.ok(ApiResponse.success("Logout exitoso", null));
     }
 
     @GetMapping("/validate")

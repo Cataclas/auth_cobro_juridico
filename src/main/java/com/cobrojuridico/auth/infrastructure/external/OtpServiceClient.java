@@ -5,6 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
+import io.netty.handler.ssl.SslContext;
+import io.netty.handler.ssl.SslContextBuilder;
+import io.netty.handler.ssl.util.InsecureTrustManagerFactory;
+import reactor.netty.http.client.HttpClient;
+import org.springframework.http.client.reactive.ReactorClientHttpConnector;
 
 import java.time.Duration;
 import java.util.Map;
@@ -24,9 +29,27 @@ public class OtpServiceClient {
 
     public OtpServiceClient(@Value("${external.otp-service.url}") String baseUrl,
                            @Value("${external.otp-service.timeout:5000}") long timeoutMs) {
-        this.webClient = WebClient.builder()
-                .baseUrl(baseUrl)
-                .build();
+        System.out.println("OtpServiceClient - Configurando con baseUrl: " + baseUrl);
+        System.out.println("OtpServiceClient - Timeout configurado: " + timeoutMs + "ms");
+        
+        WebClient.Builder builder = WebClient.builder().baseUrl(baseUrl);
+        
+        try {
+            SslContext sslContext = SslContextBuilder
+                    .forClient()
+                    .trustManager(InsecureTrustManagerFactory.INSTANCE)
+                    .build();
+            
+            HttpClient httpClient = HttpClient.create()
+                    .secure(sslContextSpec -> sslContextSpec.sslContext(sslContext));
+            
+            builder.clientConnector(new ReactorClientHttpConnector(httpClient));
+            System.out.println("OtpServiceClient - SSL deshabilitado para desarrollo");
+        } catch (Exception e) {
+            System.out.println("OtpServiceClient - Error configurando SSL: " + e.getMessage());
+        }
+        
+        this.webClient = builder.build();
         this.timeout = Duration.ofMillis(timeoutMs);
     }
 
@@ -39,14 +62,20 @@ public class OtpServiceClient {
      */
     public String generarOtp(String correoElectronico, String tipoOtp) {
         try {
-            System.out.println("OtpServiceClient - Llamando a servicio OTP: " + correoElectronico);
+            System.out.println("OtpServiceClient - Iniciando generación OTP para: '" + correoElectronico + "'");
+            System.out.println("OtpServiceClient - Tipo OTP: " + tipoOtp);
+            
             Map<String, Object> request = Map.of(
                 "identificador", correoElectronico,
                 "email", correoElectronico,
                 "celular", "",
                 "tipoEnvio", "EMAIL"
             );
-
+            System.out.println("OtpServiceClient - Request body: " + request);
+            System.out.println("OtpServiceClient - URI: /servicios/generacion");
+            System.out.println("OtpServiceClient - Timeout: " + timeout);
+            
+            System.out.println("OtpServiceClient - Enviando petición POST...");
             String result = webClient.post()
                     .uri("/servicios/generacion")
                     .bodyValue(request)
@@ -54,6 +83,7 @@ public class OtpServiceClient {
                     .bodyToMono(String.class)
                     .timeout(timeout)
                     .block();
+            System.out.println("OtpServiceClient - Petición completada exitosamente");
             
             System.out.println("OtpServiceClient - Respuesta OTP: " + result);
             
@@ -64,7 +94,10 @@ public class OtpServiceClient {
             }
             return null;
         } catch (Exception e) {
-            System.out.println("OtpServiceClient - Error: " + e.getMessage());
+            System.out.println("OtpServiceClient - Error tipo: " + e.getClass().getSimpleName());
+            System.out.println("OtpServiceClient - Error mensaje: " + e.getMessage());
+            System.out.println("OtpServiceClient - Stack trace:");
+            e.printStackTrace();
             return null;
         }
     }
