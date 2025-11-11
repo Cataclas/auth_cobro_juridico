@@ -56,8 +56,6 @@ public class UserController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "user", action = "create")
     @Operation(summary = "Crear usuario", description = "Crea un nuevo usuario en el sistema")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Usuario creado exitosamente"),
@@ -75,8 +73,6 @@ public class UserController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "user", action = "read")
     @Operation(summary = "Listar usuarios", description = "Obtiene la lista de usuarios del sistema")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente"),
@@ -111,8 +107,6 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "user", action = "read")
     @Operation(summary = "Obtener usuario", description = "Obtiene la información de un usuario específico")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Usuario obtenido exitosamente"),
@@ -122,7 +116,6 @@ public class UserController {
     public ResponseEntity<ApiResponse<UserResponse>> getUser(
             @Parameter(description = "ID del usuario") @PathVariable String id) {
         try {
-            // DEBUG: Información de autorización
             String currentUserId = securityUtils.getCurrentUserId();
             System.out.println("🔍 DEBUG AUTH - Usuario actual: " + currentUserId);
             System.out.println("🔍 DEBUG AUTH - Usuario solicitado: " + id);
@@ -140,8 +133,6 @@ public class UserController {
     }
 
     @PutMapping("/{id}/activate")
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "user", action = "update")
     @Operation(summary = "Activar usuario", description = "Activa un usuario desactivado")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Usuario activado exitosamente"),
@@ -165,8 +156,6 @@ public class UserController {
     }
 
     @PutMapping("/{id}/deactivate")
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "user", action = "update")
     @Operation(summary = "Desactivar usuario", description = "Desactiva un usuario del sistema")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Usuario desactivado exitosamente"),

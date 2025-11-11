@@ -240,7 +240,10 @@ public class AuthController {
     }
 
     @GetMapping("/debug-hash")
-    public ResponseEntity<ApiResponse<Object>> debugHash(@RequestParam String password) {
+    @Operation(summary = "Debug hash de contraseña", description = "Genera hash BCrypt y valida contraseña (solo para desarrollo)")
+    public ResponseEntity<ApiResponse<Object>> debugHash(
+            @Parameter(description = "Contraseña a hashear y validar", required = true)
+            @RequestParam String password) {
         org.springframework.security.crypto.password.PasswordEncoder encoder = 
             new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder();
         String hash = encoder.encode(password);

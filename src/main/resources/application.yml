@@ -106,9 +106,6 @@ springdoc:
     title: Cobro Jurídico - Security API
     description: Servicios de autenticación y autorización
     version: 1.0.0
-    contact:
-      name: Equipo de Desarrollo
-      email: desarrollo@bancoldex.com
 
 # Application specific properties
 app:

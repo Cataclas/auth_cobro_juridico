@@ -53,8 +53,6 @@ public class RolController {
     }
 
     @PostMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "rol", action = "create")
     @Operation(summary = "Crear rol", description = "Crea un nuevo rol en el sistema")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "201", description = "Rol creado exitosamente"),
@@ -72,8 +70,6 @@ public class RolController {
     }
 
     @GetMapping
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "rol", action = "read")
     @Operation(summary = "Listar roles", description = "Obtiene la lista de roles activos del sistema")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Lista obtenida exitosamente"),
@@ -93,8 +89,6 @@ public class RolController {
     }
 
     @GetMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "rol", action = "read")
     @Operation(summary = "Obtener rol", description = "Obtiene la información de un rol específico")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Rol obtenido exitosamente"),
@@ -115,8 +109,6 @@ public class RolController {
     }
 
     @PutMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "rol", action = "update")
     @Operation(summary = "Actualizar rol", description = "Actualiza la información de un rol")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Rol actualizado exitosamente"),
@@ -136,8 +128,6 @@ public class RolController {
     }
 
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('ADMIN')")
-    @RequirePermission(resource = "rol", action = "delete")
     @Operation(summary = "Eliminar rol", description = "Elimina un rol del sistema (borrado lógico)")
     @ApiResponses(value = {
         @io.swagger.v3.oas.annotations.responses.ApiResponse(responseCode = "200", description = "Rol eliminado exitosamente"),
