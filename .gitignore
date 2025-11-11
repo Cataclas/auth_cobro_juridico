@@ -60,6 +60,8 @@ application-local.yml
 application-dev.yml
 application-prod.yml
 application-*.properties
+!application.yml
+!application.properties
 
 # OS
 .DS_Store
@@ -70,11 +72,12 @@ Thumbs.db
 *.jks
 *.keystore
 
-# Node.js (si hay package.json)
+# Node.js
 node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+package-lock.json
 
 # Checkstyle
 checkstyle-*.xml
@@ -83,3 +86,14 @@ checkstyle-cachefile
 # Archivos temporales
 *.bat
 ELIMINAR_*
+hs_err_pid*
+
+# Docker
+.dockerignore
+
+# Kubernetes
+*.yaml.bak
+
+# Sonar
+.sonar/
+sonar-project.properties.bak
